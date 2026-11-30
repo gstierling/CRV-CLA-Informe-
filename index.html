@@ -112,20 +112,20 @@
   .total-sub{ color:var(--text-dim); font-weight:700; font-size:24px; text-align:center; margin-top:2px; margin-bottom:4px; }
   .group-title{ font-weight:900; font-size:clamp(22px,3.75vw,29px); text-align:center; letter-spacing:1.5px; margin:14px 0 8px; color:var(--text); }
 
-  .sub-title{ font-weight:900; font-size:clamp(18px,3.2vw,24px); text-align:center; letter-spacing:1px; margin:16px 0 6px; color:var(--text); }
-  .dif-value{ font-size:clamp(22px,7vw,34px); font-weight:900; line-height:1; padding:4px 0; white-space:nowrap; }
+  .sub-title{ font-weight:900; font-size:clamp(18px,3.2vw,24px); text-align:center; letter-spacing:1px; margin:18px 0 8px; color:var(--text); }
+  .dif-value{ font-size:clamp(20px,6.4vw,34px); font-weight:900; line-height:1; padding:4px 0; white-space:nowrap; }
   .dif-value.pos{ color:var(--green); }
   .dif-value.neg{ color:var(--red-pale); }
   .trio-box-invert .dif-value.pos{ color:#15803d; }
   .trio-box-invert .dif-value.neg{ color:#dc2626; }
 
-  .trio-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:4px 0 2px; text-align:center; }
+  .trio-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:4px 0 2px; text-align:center; width:100%; }
   .trio-box{
-    background:#12626d; border-radius:12px; padding:10px 6px;
-    display:flex; flex-direction:column; align-items:center;
+    background:#12626d; border-radius:12px; padding:10px 4px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0;
   }
   .trio-label{ font-size:10.5px; font-weight:800; color:var(--text-dim); text-transform:uppercase; letter-spacing:.4px; margin-bottom:2px; }
-  .trio-value{ font-size:clamp(26px,9vw,42px); font-weight:900; color:var(--text); line-height:1; }
+  .trio-value{ font-size:clamp(22px,7.5vw,42px); font-weight:900; color:var(--text); line-height:1; white-space:nowrap; }
   .trio-avg{ font-size:clamp(16px,3.6vw,20px); font-weight:800; color:var(--text-dim); margin-top:2px; line-height:1; white-space:nowrap; }
 
   /* Caja "Total" invertida: fondo blanco, texto con los colores que son fondo en el resto del dashboard */
@@ -134,8 +134,8 @@
   .trio-box-invert .trio-value{ color:var(--bg-card2); }
   .trio-box-invert .trio-avg{ color:rgba(8,63,70,.62); }
 
-  .service-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:20px 0 18px; }
-  .service-box{ background:#0a3b42; border:1px solid var(--border); border-radius:12px; padding:10px 6px; text-align:center; }
+  .service-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0 18px; width:100%; }
+  .service-box{ background:#0a3b42; border:1px solid var(--border); border-radius:12px; padding:10px 4px; text-align:center; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .service-box .s-label{ font-size:9.5px; font-weight:800; color:var(--text-dim); text-transform:uppercase; letter-spacing:.3px; margin-bottom:5px; line-height:1.25; }
   .service-box .s-total{ font-size:clamp(27px,7.5vw,39px); font-weight:900; color:var(--teal); line-height:1; }
   .service-box .s-avg{ font-size:15px; font-weight:700; color:var(--text-dim); margin-top:4px; white-space:nowrap; }
