@@ -114,9 +114,23 @@
 
   .sub-title{ font-weight:900; font-size:clamp(18px,3.2vw,24px); text-align:center; letter-spacing:1px; margin:18px 0 8px; color:var(--text); }
   .group-title-xl{ font-size:clamp(26px,4.5vw,35px); }
-  .mid-title{ font-weight:900; font-size:clamp(22px,4.2vw,28px); text-align:center; letter-spacing:.5px; margin:22px 0 4px; color:var(--text); white-space:nowrap; }
-  .mid-title .mid-sub{ font-size:clamp(12px,3.3vw,15px); font-weight:700; color:var(--text-dim); letter-spacing:0; }
-  .mid-title + .sub-title{ margin-top:6px; }
+  .banner{ background:var(--orange); color:#083f46; text-align:center; font-weight:900; font-size:clamp(18px,5vw,24px); line-height:1.15; border-radius:10px; padding:5px 8px; margin:18px 0 4px; letter-spacing:.5px; white-space:nowrap; }
+  .banner .banner-sub{ font-size:clamp(11px,3vw,14px); font-weight:800; letter-spacing:0; opacity:.82; }
+  .banner + .sub-title{ margin-top:6px; }
+
+  /* Zona compacta: cajas lo menos altas posible (solo TOTAL HASTA AHORA) */
+  .compact-zone .trio-grid, .compact-zone .service-grid{ gap:6px; margin:0; }
+  .compact-zone .trio-box{ padding:3px 3px; border-radius:10px; }
+  .compact-zone .trio-label{ font-size:9px; margin-bottom:0; line-height:1.1; }
+  .compact-zone .trio-value{ font-size:clamp(20px,6.6vw,30px); }
+  .compact-zone .trio-avg{ font-size:clamp(11px,3.1vw,15px); margin-top:0; }
+  .compact-zone .dif-value{ font-size:clamp(18px,5.6vw,28px); padding:1px 0; }
+  .compact-zone .sub-title{ font-size:clamp(14px,2.8vw,18px); margin:8px 0 3px; letter-spacing:.5px; }
+  .compact-zone .banner + .sub-title{ margin-top:5px; }
+  .compact-zone .service-box{ padding:3px 3px; border-radius:10px; }
+  .compact-zone .service-box .s-label{ font-size:8.5px; margin-bottom:0; line-height:1.1; }
+  .compact-zone .service-box .s-total{ font-size:clamp(20px,6.6vw,30px); }
+  .compact-zone .service-box .s-avg{ font-size:clamp(11px,3.1vw,15px); margin-top:0; }
   .dif-value{ font-size:clamp(20px,6.4vw,34px); font-weight:900; line-height:1; padding:4px 0; white-space:nowrap; }
   .dif-value.pos{ color:var(--green); }
   .dif-value.neg{ color:var(--red-pale); }
@@ -170,23 +184,6 @@
   .slide-domingo{ border-width:2.5px; border-color:rgba(255,255,255,.55); }
   .slide-mes{ border-width:2.5px; border-color:var(--orange); }
 
-  .graf-block{ margin-top:18px; }
-  .graf-block + .graf-block{ margin-top:20px; }
-  .graf-title{ font-size:clamp(13px,3.6vw,16px); font-weight:800; color:var(--text); text-align:center; margin-bottom:10px; letter-spacing:.3px; white-space:nowrap; }
-  .graf-row{ margin-bottom:10px; }
-  .graf-row-head{ display:flex; align-items:baseline; gap:6px; margin-bottom:4px; }
-  .graf-row-label{ font-size:13px; font-weight:800; color:var(--text-dim); }
-  .graf-row-label.graf-label-real{ color:var(--teal); }
-  .graf-row-pct{ font-weight:800; font-size:12px; }
-  .graf-row-pct.pos{ color:var(--green); }
-  .graf-row-pct.neg{ color:var(--red-pale); }
-  .graf-row-bar{ display:flex; align-items:center; gap:8px; }
-  .graf-track{ flex:1; height:16px; border-radius:8px; background:rgba(0,0,0,.28); overflow:hidden; }
-  .graf-fill{ height:100%; border-radius:8px; transition:width .4s; }
-  .graf-fill-pos{ background:var(--green); }
-  .graf-fill-neg{ background:var(--red-pale); }
-  .graf-fill-real{ background:var(--teal); }
-  .graf-value{ width:56px; flex-shrink:0; text-align:right; font-size:13px; font-weight:800; color:var(--text); }
 
   .footer-note{ text-align:center; color:var(--text-dim); font-size:11px; margin-top:18px; }
 
@@ -421,47 +418,20 @@
       { label:'Ñuñoa', real:hayKitsComuna ? vals.kitsNunoa : null, proy:proy.kitsNunoa, invert:false },
     ];
     return `
-      <div class="mid-title">Kits</div>
+      <div class="banner">Kits</div>
       <div class="sub-title">Real</div>
       ${trioConPromedioHTML(items, 'real', n)}
       ${proyDifHTML(items, n)}
     `;
   }
 
-  function bloqueVariablesHTML(vals, n, tituloGrande, subtitulo, ocultarPromedios, graficosHTML, proyeccion){
-    const tituloTotal = proyeccion ? '<div class="mid-title">Total <span class="mid-sub">(Kit + Mecánica + Servicios)</span></div>' : '';
-    const tituloReal = proyeccion ? '<div class="sub-title">Real</div>' : '';
-    const proyeccionHTML = proyeccion ? (proyeccionBloqueHTML(vals, proyeccion, n) + bloqueKitsHTML(vals, proyeccion, n)) : '';
-    const claseGroupTitle = proyeccion ? 'group-title group-title-xl' : 'group-title';
+  function bloqueVariablesHTML(vals, n, tituloGrande, subtitulo, ocultarPromedios, proyeccion){
     const avg = (x) => (n ? (x / n) : 0).toLocaleString('es-CL', { maximumFractionDigits: 0 });
     const avgHTML = (x) => ocultarPromedios ? '' : `<div class="trio-avg">${avg(x)} prom.</div>`;
     const avgServiceHTML = (x) => ocultarPromedios ? '' : `<div class="s-avg">${avg(x)} prom.</div>`;
     const avgAfHTML = (x) => ocultarPromedios ? '' : `<div class="af-avg">${avg(x)} prom.</div>`;
-    return `
-      <div class="total-label">${tituloGrande}</div>
-      <div class="total-sub">${subtitulo}</div>
 
-      <div class="${claseGroupTitle}">TRANSACCIONES</div>
-      ${tituloTotal}
-      ${tituloReal}
-      <div class="trio-grid">
-        <div class="trio-box trio-box-invert">
-          <div class="trio-label">Total</div>
-          <div class="trio-value">${vals.totales.toLocaleString('es-CL')}</div>
-          ${avgHTML(vals.totales)}
-        </div>
-        <div class="trio-box">
-          <div class="trio-label">Providencia</div>
-          <div class="trio-value">${vals.providencia.toLocaleString('es-CL')}</div>
-          ${avgHTML(vals.providencia)}
-        </div>
-        <div class="trio-box">
-          <div class="trio-label">Ñuñoa</div>
-          <div class="trio-value">${vals.nunoa.toLocaleString('es-CL')}</div>
-          ${avgHTML(vals.nunoa)}
-        </div>
-      </div>
-
+    const serviceGridHTML = `
       <div class="service-grid">
         <div class="service-box">
           <div class="s-label">Kit Agua-Fruta</div>
@@ -478,11 +448,49 @@
           <div class="s-total">${vals.mecanica.toLocaleString('es-CL')}</div>
           ${avgServiceHTML(vals.mecanica)}
         </div>
-      </div>
+      </div>`;
 
-      ${proyeccionHTML}
+    const trioRealHTML = `
+      <div class="trio-grid">
+        <div class="trio-box trio-box-invert">
+          <div class="trio-label">Total</div>
+          <div class="trio-value">${vals.totales.toLocaleString('es-CL')}</div>
+          ${avgHTML(vals.totales)}
+        </div>
+        <div class="trio-box">
+          <div class="trio-label">Providencia</div>
+          <div class="trio-value">${vals.providencia.toLocaleString('es-CL')}</div>
+          ${avgHTML(vals.providencia)}
+        </div>
+        <div class="trio-box">
+          <div class="trio-label">Ñuñoa</div>
+          <div class="trio-value">${vals.nunoa.toLocaleString('es-CL')}</div>
+          ${avgHTML(vals.nunoa)}
+        </div>
+      </div>`;
 
-      ${graficosHTML || ''}
+    // Cuerpo de TRANSACCIONES: en TOTAL HASTA AHORA (con proyección) va en 3 niveles compactos
+    // (Total → Kits → Servicios); en meses y domingos se mantiene la estructura simple.
+    const cuerpoTransacciones = proyeccion ? `
+      <div class="compact-zone">
+        <div class="banner">Total <span class="banner-sub">(Kit + Mecánica + Servicios)</span></div>
+        <div class="sub-title">Real</div>
+        ${trioRealHTML}
+        ${proyeccionBloqueHTML(vals, proyeccion, n)}
+        ${bloqueKitsHTML(vals, proyeccion, n)}
+        <div class="banner">Servicios</div>
+        ${serviceGridHTML}
+      </div>` : `
+      ${trioRealHTML}
+      ${serviceGridHTML}`;
+
+    const claseGroupTitle = proyeccion ? 'group-title group-title-xl' : 'group-title';
+    return `
+      <div class="total-label">${tituloGrande}</div>
+      <div class="total-sub">${subtitulo}</div>
+
+      <div class="${claseGroupTitle}">TRANSACCIONES</div>
+      ${cuerpoTransacciones}
 
       <div class="group-title">AFILIACIÓN</div>
       <div class="afiliados-row">
@@ -494,57 +502,6 @@
         <div class="af-col af-col-right">
           <div class="af-label">NO Afiliados</div>
           <div class="af-secondary">${vals.noAfiliados.toLocaleString('es-CL')}</div>
-        </div>
-      </div>
-    `;
-  }
-
-  function graficoBarrasHTML(titulo, metaTranscurridos, metaEjecutados, real, domingosTranscurridos, domingosEjecutados){
-    const max = Math.max(metaTranscurridos, metaEjecutados, real, 1);
-    const pctMT = Math.max((metaTranscurridos / max) * 100, 2);
-    const pctME = Math.max((metaEjecutados / max) * 100, 2);
-    const pctReal = Math.max((real / max) * 100, 2);
-    const fmt = (n) => n.toLocaleString('es-CL');
-    // Comparación de cada barra Meta contra el Real: sobre meta = verde, bajo meta = rojo pálido
-    const pctVsReal = (meta) => meta ? ((real - meta) / meta) * 100 : 0;
-    const claseMeta = (meta) => pctVsReal(meta) >= 0 ? 'pos' : 'neg';
-    const fillClaseMeta = (meta) => pctVsReal(meta) >= 0 ? 'graf-fill-pos' : 'graf-fill-neg';
-    const pctHTML = (meta) => {
-      const diff = pctVsReal(meta);
-      const signo = diff >= 0 ? '+' : '';
-      return `<span class="graf-row-pct ${claseMeta(meta)}">(${signo}${diff.toLocaleString('es-CL', {maximumFractionDigits:1})}%)</span>`;
-    };
-    return `
-      <div class="graf-block">
-        <div class="graf-title">${titulo}</div>
-        <div class="graf-row">
-          <div class="graf-row-head">
-            <div class="graf-row-label">Meta ${domingosTranscurridos} domingos transcurridos</div>
-            ${pctHTML(metaTranscurridos)}
-          </div>
-          <div class="graf-row-bar">
-            <div class="graf-track"><div class="graf-fill ${fillClaseMeta(metaTranscurridos)}" style="width:${pctMT}%"></div></div>
-            <div class="graf-value">${fmt(metaTranscurridos)}</div>
-          </div>
-        </div>
-        <div class="graf-row">
-          <div class="graf-row-head">
-            <div class="graf-row-label">Meta ${domingosEjecutados} domingos ejecutados</div>
-            ${pctHTML(metaEjecutados)}
-          </div>
-          <div class="graf-row-bar">
-            <div class="graf-track"><div class="graf-fill ${fillClaseMeta(metaEjecutados)}" style="width:${pctME}%"></div></div>
-            <div class="graf-value">${fmt(metaEjecutados)}</div>
-          </div>
-        </div>
-        <div class="graf-row">
-          <div class="graf-row-head">
-            <div class="graf-row-label graf-label-real">Real transacciones concretadas</div>
-          </div>
-          <div class="graf-row-bar">
-            <div class="graf-track"><div class="graf-fill graf-fill-real" style="width:${pctReal}%"></div></div>
-            <div class="graf-value">${fmt(real)}</div>
-          </div>
         </div>
       </div>
     `;
@@ -575,20 +532,6 @@
     totalVals.kitsProvidencia = registros.reduce((s,r) => s + r.kitsProvidencia, 0);
     totalVals.kitsNunoa = registros.reduce((s,r) => s + r.kitsNunoa, 0);
 
-    const PROYECTO_INICIO = new Date('2026-07-05T00:00:00');
-    const hoy = new Date();
-    const diffDias = Math.floor((hoy - PROYECTO_INICIO) / (1000*60*60*24));
-    const domingosTranscurridos = diffDias < 0 ? 0 : Math.min(Math.floor(diffDias / 7) + 1, 52);
-
-    const metaTotalesTranscurridos = 806 * domingosTranscurridos;
-    const metaKitsTranscurridos = 560 * domingosTranscurridos;
-    const metaTotalesEjecutados = 806 * registros.length;
-    const metaKitsEjecutados = 560 * registros.length;
-
-    const graficosTotal = `
-        ${graficoBarrasHTML('Transacciones KITS', metaKitsTranscurridos, metaKitsEjecutados, totalVals.kits, domingosTranscurridos, registros.length)}
-    `;
-
     // Proyección: domingos con registros hasta ahora × 806 (Total) y × 403 (Providencia y Ñuñoa).
     // Kits: 280 por comuna por jornada (560 en total).
     const proyeccionTotal = {
@@ -602,7 +545,7 @@
 
     let html = `
       <div class="slide" id="anchor-todas">
-        ${bloqueVariablesHTML(totalVals, registros.length, 'TOTAL HASTA AHORA', `${registros.length} de 52 domingos`, false, graficosTotal, proyeccionTotal)}
+        ${bloqueVariablesHTML(totalVals, registros.length, 'TOTAL HASTA AHORA', `${registros.length} de 52 domingos`, false, proyeccionTotal)}
       </div>
     `;
 
