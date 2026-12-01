@@ -118,6 +118,10 @@
   .banner .banner-sub{ font-size:clamp(11px,3vw,14px); font-weight:800; letter-spacing:0; opacity:.82; }
   .banner + .sub-title{ margin-top:6px; }
 
+  /* Recuadro fino que encierra cada grupo (Total, Kits, Mecánica, Servicios) */
+  .grupo{ border:1px solid rgba(255,255,255,.4); border-radius:14px; padding:6px; margin-top:12px; }
+  .grupo > .banner:first-child{ margin-top:0; }
+
   /* Zona compacta: cajas lo menos altas posible (solo TOTAL HASTA AHORA) */
   .compact-zone .trio-grid, .compact-zone .service-grid{ gap:6px; margin:0; }
   .compact-zone .trio-box{ padding:3px 3px; border-radius:10px; }
@@ -424,10 +428,12 @@
       { label:'Ñuñoa', real:hayKitsComuna ? vals.kitsNunoa : null, proy:proy.kitsNunoa, invert:false },
     ];
     return `
-      <div class="banner">Kits</div>
-      <div class="sub-title">Real</div>
-      ${trioConPromedioHTML(items, 'real', n)}
-      ${proyDifHTML(items, n)}
+      <div class="grupo">
+        <div class="banner">Kits</div>
+        <div class="sub-title">Real</div>
+        ${trioConPromedioHTML(items, 'real', n)}
+        ${proyDifHTML(items, n)}
+      </div>
     `;
   }
 
@@ -488,17 +494,23 @@
     // (Total → Kits → Servicios); en meses y domingos se mantiene la estructura simple.
     const cuerpoTransacciones = proyeccion ? `
       <div class="compact-zone">
-        <div class="banner">Total <span class="banner-sub">(Kit + Mecánica + Servicios)</span></div>
-        <div class="sub-title">Real</div>
-        ${trioRealHTML}
-        ${proyeccionBloqueHTML(vals, proyeccion, n)}
+        <div class="grupo">
+          <div class="banner">Total <span class="banner-sub">(Kits + Mecánica + Servicios)</span></div>
+          <div class="sub-title">Real</div>
+          ${trioRealHTML}
+          ${proyeccionBloqueHTML(vals, proyeccion, n)}
+        </div>
         ${bloqueKitsHTML(vals, proyeccion, n)}
-        <div class="banner">Mecánica</div>
-        <div class="sub-title">Real</div>
-        ${mecanicaRealHTML}
-        <div class="banner">Servicios</div>
-        <div class="sub-title">Real</div>
-        ${serviciosRealHTML}
+        <div class="grupo">
+          <div class="banner">Mecánica</div>
+          <div class="sub-title">Real</div>
+          ${mecanicaRealHTML}
+        </div>
+        <div class="grupo">
+          <div class="banner">Servicios</div>
+          <div class="sub-title">Real</div>
+          ${serviciosRealHTML}
+        </div>
       </div>` : `
       ${trioRealHTML}
       ${serviceGridHTML}`;
