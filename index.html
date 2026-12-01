@@ -241,6 +241,7 @@
 
   let registros = []; // orden cronológico ascendente
   let hayKitsComuna = false; // true cuando Code.gs ya entrega kits_providencia y kits_nunoa
+  let hayServiciosComuna = false; // true cuando Code.gs entrega mecánica y servicio por comuna
 
   // ---------- CSV parsing (con soporte para comillas / comas embebidas) ----------
   function parseCSV(text){
@@ -295,6 +296,7 @@
       const headers = rows[0];
       const headersLimpios = headers.map(h => h.trim());
       hayKitsComuna = headersLimpios.includes('kits_providencia') && headersLimpios.includes('kits_nunoa');
+      hayServiciosComuna = ['mecanica_providencia','mecanica_nunoa','bicicletas_providencia','bicicletas_nunoa'].every(h => headersLimpios.includes(h));
       const data = rows.slice(1).map(r => {
         const o = {};
         headers.forEach((h,i) => o[h.trim()] = r[i] !== undefined ? r[i] : '');
@@ -312,6 +314,10 @@
         noAfiliados: toNum(r.no_afiliados),
         kitsProvidencia: toNum(r.kits_providencia),
         kitsNunoa: toNum(r.kits_nunoa),
+        mecanicaProvidencia: toNum(r.mecanica_providencia),
+        mecanicaNunoa: toNum(r.mecanica_nunoa),
+        bicicletasProvidencia: toNum(r.bicicletas_providencia),
+        bicicletasNunoa: toNum(r.bicicletas_nunoa),
         foto1: r.foto1_url,
       })).filter(r => r.fecha).sort((a,b) => a.fecha.localeCompare(b.fecha));
 
@@ -450,26 +456,14 @@
         </div>
       </div>`;
 
-    // Versión "Servicios" con los mismos colores de las cajas de Transacciones
-    // (primera blanca, segunda y tercera semiturquesa)
-    const serviceTrioHTML = `
-      <div class="trio-grid">
-        <div class="trio-box trio-box-invert">
-          <div class="trio-label">Kit Agua-Fruta</div>
-          <div class="trio-value">${vals.kits.toLocaleString('es-CL')}</div>
-          ${avgHTML(vals.kits)}
-        </div>
-        <div class="trio-box">
-          <div class="trio-label">Servicio</div>
-          <div class="trio-value">${vals.bicicletas.toLocaleString('es-CL')}</div>
-          ${avgHTML(vals.bicicletas)}
-        </div>
-        <div class="trio-box">
-          <div class="trio-label">Mecánica</div>
-          <div class="trio-value">${vals.mecanica.toLocaleString('es-CL')}</div>
-          ${avgHTML(vals.mecanica)}
-        </div>
-      </div>`;
+    // Mecánica y Servicios: Total / Providencia / Ñuñoa (mismos colores que las cajas de arriba)
+    const itemsServicio = (total, prov, nun) => [
+      { label:'Total', real:total, invert:true },
+      { label:'Providencia', real:hayServiciosComuna ? prov : null, invert:false },
+      { label:'Ñuñoa', real:hayServiciosComuna ? nun : null, invert:false },
+    ];
+    const mecanicaRealHTML = trioConPromedioHTML(itemsServicio(vals.mecanica, vals.mecanicaProvidencia, vals.mecanicaNunoa), 'real', n);
+    const serviciosRealHTML = trioConPromedioHTML(itemsServicio(vals.bicicletas, vals.bicicletasProvidencia, vals.bicicletasNunoa), 'real', n);
 
     const trioRealHTML = `
       <div class="trio-grid">
@@ -499,9 +493,12 @@
         ${trioRealHTML}
         ${proyeccionBloqueHTML(vals, proyeccion, n)}
         ${bloqueKitsHTML(vals, proyeccion, n)}
+        <div class="banner">Mecánica</div>
+        <div class="sub-title">Real</div>
+        ${mecanicaRealHTML}
         <div class="banner">Servicios</div>
         <div class="sub-title">Real</div>
-        ${serviceTrioHTML}
+        ${serviciosRealHTML}
       </div>` : `
       ${trioRealHTML}
       ${serviceGridHTML}`;
@@ -553,6 +550,9 @@
     VARS.forEach(v => totalVals[v.key] = registros.reduce((s,r) => s + r[v.key], 0));
     totalVals.kitsProvidencia = registros.reduce((s,r) => s + r.kitsProvidencia, 0);
     totalVals.kitsNunoa = registros.reduce((s,r) => s + r.kitsNunoa, 0);
+    ['mecanicaProvidencia','mecanicaNunoa','bicicletasProvidencia','bicicletasNunoa'].forEach(k => {
+      totalVals[k] = registros.reduce((s,r) => s + r[k], 0);
+    });
 
     // Proyección: domingos con registros hasta ahora × 806 (Total) y × 403 (Providencia y Ñuñoa).
     // Kits: 280 por comuna por jornada (560 en total).
