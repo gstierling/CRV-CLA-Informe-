@@ -121,7 +121,7 @@
   /* Zona compacta: cajas lo menos altas posible (solo TOTAL HASTA AHORA) */
   .compact-zone .trio-grid, .compact-zone .service-grid{ gap:6px; margin:0; }
   .compact-zone .trio-box{ padding:3px 3px; border-radius:10px; }
-  .compact-zone .trio-label{ font-size:9px; margin-bottom:0; line-height:1.1; }
+  .compact-zone .trio-label{ font-size:9px; margin-bottom:0; line-height:1.1; letter-spacing:.2px; white-space:nowrap; }
   .compact-zone .trio-value{ font-size:clamp(20px,6.6vw,30px); }
   .compact-zone .trio-avg{ font-size:clamp(11px,3.1vw,15px); margin-top:0; }
   .compact-zone .dif-value{ font-size:clamp(18px,5.6vw,28px); padding:1px 0; }
@@ -383,7 +383,7 @@
 
   function proyDifHTML(items, n){
     const pct = (real, p) => (real === null || real === undefined || !p) ? null : ((real - p) / p) * 100;
-    const pctTxt = (v) => v === null ? '—' : (v >= 0 ? '+' : '') + v.toLocaleString('es-CL', { maximumFractionDigits: 1 }) + '%';
+    const pctTxt = (v) => v === null ? '—' : (v >= 0 ? '+' : '') + v.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
     const pctCls = (v) => v === null ? '' : (v >= 0 ? 'pos' : 'neg');
     const difBoxes = items.map(it => {
       const v = pct(it.real, it.proy);
@@ -450,6 +450,27 @@
         </div>
       </div>`;
 
+    // Versión "Servicios" con los mismos colores de las cajas de Transacciones
+    // (primera blanca, segunda y tercera semiturquesa)
+    const serviceTrioHTML = `
+      <div class="trio-grid">
+        <div class="trio-box trio-box-invert">
+          <div class="trio-label">Kit Agua-Fruta</div>
+          <div class="trio-value">${vals.kits.toLocaleString('es-CL')}</div>
+          ${avgHTML(vals.kits)}
+        </div>
+        <div class="trio-box">
+          <div class="trio-label">Servicio</div>
+          <div class="trio-value">${vals.bicicletas.toLocaleString('es-CL')}</div>
+          ${avgHTML(vals.bicicletas)}
+        </div>
+        <div class="trio-box">
+          <div class="trio-label">Mecánica</div>
+          <div class="trio-value">${vals.mecanica.toLocaleString('es-CL')}</div>
+          ${avgHTML(vals.mecanica)}
+        </div>
+      </div>`;
+
     const trioRealHTML = `
       <div class="trio-grid">
         <div class="trio-box trio-box-invert">
@@ -479,7 +500,8 @@
         ${proyeccionBloqueHTML(vals, proyeccion, n)}
         ${bloqueKitsHTML(vals, proyeccion, n)}
         <div class="banner">Servicios</div>
-        ${serviceGridHTML}
+        <div class="sub-title">Real</div>
+        ${serviceTrioHTML}
       </div>` : `
       ${trioRealHTML}
       ${serviceGridHTML}`;
