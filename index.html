@@ -113,6 +113,10 @@
   .group-title{ font-weight:900; font-size:clamp(22px,3.75vw,29px); text-align:center; letter-spacing:1.5px; margin:14px 0 8px; color:var(--text); }
 
   .sub-title{ font-weight:900; font-size:clamp(18px,3.2vw,24px); text-align:center; letter-spacing:1px; margin:18px 0 8px; color:var(--text); }
+  .group-title-xl{ font-size:clamp(26px,4.5vw,35px); }
+  .mid-title{ font-weight:900; font-size:clamp(22px,4.2vw,28px); text-align:center; letter-spacing:.5px; margin:22px 0 4px; color:var(--text); white-space:nowrap; }
+  .mid-title .mid-sub{ font-size:clamp(12px,3.3vw,15px); font-weight:700; color:var(--text-dim); letter-spacing:0; }
+  .mid-title + .sub-title{ margin-top:6px; }
   .dif-value{ font-size:clamp(20px,6.4vw,34px); font-weight:900; line-height:1; padding:4px 0; white-space:nowrap; }
   .dif-value.pos{ color:var(--green); }
   .dif-value.neg{ color:var(--red-pale); }
@@ -239,6 +243,7 @@
   const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
   let registros = []; // orden cronológico ascendente
+  let hayKitsComuna = false; // true cuando Code.gs ya entrega kits_providencia y kits_nunoa
 
   // ---------- CSV parsing (con soporte para comillas / comas embebidas) ----------
   function parseCSV(text){
@@ -291,6 +296,8 @@
       const text = await res.text();
       const rows = parseCSV(text);
       const headers = rows[0];
+      const headersLimpios = headers.map(h => h.trim());
+      hayKitsComuna = headersLimpios.includes('kits_providencia') && headersLimpios.includes('kits_nunoa');
       const data = rows.slice(1).map(r => {
         const o = {};
         headers.forEach((h,i) => o[h.trim()] = r[i] !== undefined ? r[i] : '');
@@ -306,6 +313,8 @@
         nunoa: toNum(r.nunoa),
         afiliados: toNum(r.afiliados),
         noAfiliados: toNum(r.no_afiliados),
+        kitsProvidencia: toNum(r.kits_providencia),
+        kitsNunoa: toNum(r.kits_nunoa),
         foto1: r.foto1_url,
       })).filter(r => r.fecha).sort((a,b) => a.fecha.localeCompare(b.fecha));
 
@@ -361,24 +370,24 @@
       </div>`;
   }
 
-  // Bloque "Proyectado" + "Diferencia" (solo se usa en TOTAL HASTA AHORA)
-  function proyeccionBloqueHTML(vals, proy, n){
-    const fmt = (x) => x.toLocaleString('es-CL');
-    const avg = (x) => (n ? (x / n) : 0).toLocaleString('es-CL', { maximumFractionDigits: 0 });
-    const pct = (real, p) => p ? ((real - p) / p) * 100 : null;
-    const pctTxt = (v) => v === null ? '—' : (v >= 0 ? '+' : '') + v.toLocaleString('es-CL', { maximumFractionDigits: 1 }) + '%';
-    const pctCls = (v) => v === null ? '' : (v >= 0 ? 'pos' : 'neg');
-    const items = [
-      { label:'Total', real:vals.totales, proy:proy.totales, invert:true },
-      { label:'Providencia', real:vals.providencia, proy:proy.providencia, invert:false },
-      { label:'Ñuñoa', real:vals.nunoa, proy:proy.nunoa, invert:false },
-    ];
-    const proyBoxes = items.map(it => `
+  // ---- Bloques Real / Proyectado / Diferencia (solo en TOTAL HASTA AHORA) ----
+  // items: [{ label, real, proy, invert }]  (real puede ser null si el dato aún no existe)
+  const fmtNum = (x) => (x === null || x === undefined) ? '—' : x.toLocaleString('es-CL');
+  const fmtProm = (x, n) => (x === null || x === undefined) ? '—' : `${(n ? (x / n) : 0).toLocaleString('es-CL', { maximumFractionDigits: 0 })} prom.`;
+
+  function trioConPromedioHTML(items, campo, n){
+    return `<div class="trio-grid">` + items.map(it => `
         <div class="trio-box ${it.invert ? 'trio-box-invert' : ''}">
           <div class="trio-label">${it.label}</div>
-          <div class="trio-value">${fmt(it.proy)}</div>
-          <div class="trio-avg">${avg(it.proy)} prom.</div>
-        </div>`).join('');
+          <div class="trio-value">${fmtNum(it[campo])}</div>
+          <div class="trio-avg">${fmtProm(it[campo], n)}</div>
+        </div>`).join('') + `</div>`;
+  }
+
+  function proyDifHTML(items, n){
+    const pct = (real, p) => (real === null || real === undefined || !p) ? null : ((real - p) / p) * 100;
+    const pctTxt = (v) => v === null ? '—' : (v >= 0 ? '+' : '') + v.toLocaleString('es-CL', { maximumFractionDigits: 1 }) + '%';
+    const pctCls = (v) => v === null ? '' : (v >= 0 ? 'pos' : 'neg');
     const difBoxes = items.map(it => {
       const v = pct(it.real, it.proy);
       return `
@@ -389,15 +398,41 @@
     }).join('');
     return `
       <div class="sub-title">Proyectado</div>
-      <div class="trio-grid">${proyBoxes}</div>
+      ${trioConPromedioHTML(items, 'proy', n)}
       <div class="sub-title">Diferencia</div>
       <div class="trio-grid">${difBoxes}</div>
     `;
   }
 
+  // Proyectado + Diferencia de las transacciones totales
+  function proyeccionBloqueHTML(vals, proy, n){
+    return proyDifHTML([
+      { label:'Total', real:vals.totales, proy:proy.totales, invert:true },
+      { label:'Providencia', real:vals.providencia, proy:proy.providencia, invert:false },
+      { label:'Ñuñoa', real:vals.nunoa, proy:proy.nunoa, invert:false },
+    ], n);
+  }
+
+  // Bloque "Kits": Real / Proyectado / Diferencia usando solo los kits
+  function bloqueKitsHTML(vals, proy, n){
+    const items = [
+      { label:'Total', real:vals.kits, proy:proy.kitsTotales, invert:true },
+      { label:'Providencia', real:hayKitsComuna ? vals.kitsProvidencia : null, proy:proy.kitsProvidencia, invert:false },
+      { label:'Ñuñoa', real:hayKitsComuna ? vals.kitsNunoa : null, proy:proy.kitsNunoa, invert:false },
+    ];
+    return `
+      <div class="mid-title">Kits</div>
+      <div class="sub-title">Real</div>
+      ${trioConPromedioHTML(items, 'real', n)}
+      ${proyDifHTML(items, n)}
+    `;
+  }
+
   function bloqueVariablesHTML(vals, n, tituloGrande, subtitulo, ocultarPromedios, graficosHTML, proyeccion){
+    const tituloTotal = proyeccion ? '<div class="mid-title">Total <span class="mid-sub">(Kit + Mecánica + Servicios)</span></div>' : '';
     const tituloReal = proyeccion ? '<div class="sub-title">Real</div>' : '';
-    const proyeccionHTML = proyeccion ? proyeccionBloqueHTML(vals, proyeccion, n) : '';
+    const proyeccionHTML = proyeccion ? (proyeccionBloqueHTML(vals, proyeccion, n) + bloqueKitsHTML(vals, proyeccion, n)) : '';
+    const claseGroupTitle = proyeccion ? 'group-title group-title-xl' : 'group-title';
     const avg = (x) => (n ? (x / n) : 0).toLocaleString('es-CL', { maximumFractionDigits: 0 });
     const avgHTML = (x) => ocultarPromedios ? '' : `<div class="trio-avg">${avg(x)} prom.</div>`;
     const avgServiceHTML = (x) => ocultarPromedios ? '' : `<div class="s-avg">${avg(x)} prom.</div>`;
@@ -406,7 +441,8 @@
       <div class="total-label">${tituloGrande}</div>
       <div class="total-sub">${subtitulo}</div>
 
-      <div class="group-title">TRANSACCIONES</div>
+      <div class="${claseGroupTitle}">TRANSACCIONES</div>
+      ${tituloTotal}
       ${tituloReal}
       <div class="trio-grid">
         <div class="trio-box trio-box-invert">
@@ -536,6 +572,8 @@
     // --- Consolidado ---
     const totalVals = {};
     VARS.forEach(v => totalVals[v.key] = registros.reduce((s,r) => s + r[v.key], 0));
+    totalVals.kitsProvidencia = registros.reduce((s,r) => s + r.kitsProvidencia, 0);
+    totalVals.kitsNunoa = registros.reduce((s,r) => s + r.kitsNunoa, 0);
 
     const PROYECTO_INICIO = new Date('2026-07-05T00:00:00');
     const hoy = new Date();
@@ -551,11 +589,15 @@
         ${graficoBarrasHTML('Transacciones KITS', metaKitsTranscurridos, metaKitsEjecutados, totalVals.kits, domingosTranscurridos, registros.length)}
     `;
 
-    // Proyección: domingos con registros hasta ahora × 806 (Total) y × 403 (Providencia y Ñuñoa)
+    // Proyección: domingos con registros hasta ahora × 806 (Total) y × 403 (Providencia y Ñuñoa).
+    // Kits: 280 por comuna por jornada (560 en total).
     const proyeccionTotal = {
       totales: 806 * registros.length,
       providencia: 403 * registros.length,
       nunoa: 403 * registros.length,
+      kitsTotales: 560 * registros.length,
+      kitsProvidencia: 280 * registros.length,
+      kitsNunoa: 280 * registros.length,
     };
 
     let html = `
